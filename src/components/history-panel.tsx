@@ -28,7 +28,7 @@ export function HistoryPanel() {
 
   if (entries.length === 0) {
     return (
-      <div className="text-sm text-foreground/50">
+      <div className="text-sm text-foreground/70">
         No previous analyses yet.
       </div>
     );
@@ -43,7 +43,7 @@ export function HistoryPanel() {
             clearHistory();
             setEntries([]);
           }}
-          className="text-xs text-foreground/50 hover:text-foreground/80"
+          className="text-xs text-foreground/70 hover:text-foreground/80"
         >
           Clear all
         </button>
@@ -55,10 +55,10 @@ export function HistoryPanel() {
             className="rounded-lg border border-foreground/10 p-3 text-sm"
           >
             <div className="font-medium">{entry.role}</div>
-            <div className="text-foreground/60">{entry.company}</div>
+            <div className="text-foreground/70">{entry.company}</div>
             <div className="mt-1 flex items-center justify-between">
               <span className="font-mono text-xs">{formatScore(entry.score)}</span>
-              <span className="text-xs text-foreground/40">{entry.date}</span>
+              <span className="text-xs text-foreground/70">{entry.date}</span>
             </div>
           </li>
         ))}

@@ -159,7 +159,7 @@ export function InputForm({ onAnalysisComplete, isLoading, setIsLoading }: Input
           )}
           <span
             id="job-offer-count"
-            className={`ml-auto ${jobOfferCount.exceeded ? "text-red-600 dark:text-red-400" : "text-foreground/40"}`}
+            className={`ml-auto ${jobOfferCount.exceeded ? "text-red-600 dark:text-red-400" : "text-foreground/70"}`}
             aria-live="polite"
           >
             {jobOfferCount.display}
@@ -170,7 +170,7 @@ export function InputForm({ onAnalysisComplete, isLoading, setIsLoading }: Input
       {/* CV */}
       <div>
         <label htmlFor="cv" className="mb-1 block text-sm font-medium">
-          Your CV <span className="font-normal text-foreground/50">(saved in browser)</span>
+          Your CV <span className="font-normal text-foreground/70">(saved in browser)</span>
         </label>
         <textarea
           id="cv"
@@ -188,7 +188,7 @@ export function InputForm({ onAnalysisComplete, isLoading, setIsLoading }: Input
           )}
           <span
             id="cv-count"
-            className={`ml-auto ${cvCount.exceeded ? "text-red-600 dark:text-red-400" : "text-foreground/40"}`}
+            className={`ml-auto ${cvCount.exceeded ? "text-red-600 dark:text-red-400" : "text-foreground/70"}`}
             aria-live="polite"
           >
             {cvCount.display}

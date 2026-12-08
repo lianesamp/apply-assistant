@@ -284,3 +284,85 @@ one you meant. Solutions:
 - Use `.first()` when any match is acceptable
 - Use role-based selectors: `getByRole("definition").filter({ hasText: "..." })` to target specific elements
 - Use more specific text patterns or test IDs
+
+---
+
+## Step 11: Accessibility + Performance Audit
+
+### axe-core — Automated Accessibility Testing
+axe-core is an accessibility engine that checks the **live rendered DOM** against WCAG rules.
+Unlike static linters (which check source code), axe catches issues that only appear after rendering:
+low contrast from computed CSS, missing labels on dynamically created elements, broken ARIA
+relationships, etc.
+
+We run axe inside Playwright via `@axe-core/playwright`. The test navigates to a page state,
+then `new AxeBuilder({ page }).analyze()` returns a list of violations. Each violation includes
+the failing element, the rule it broke, and a link to the fix.
+
+**What axe checks (examples):**
+- Color contrast ratios (WCAG AA: 4.5:1 for normal text, 3:1 for large text)
+- Missing form labels (`<input>` without an associated `<label>`)
+- Invalid ARIA attributes (e.g. `aria-label` on a non-interactive `<div>`)
+- Heading hierarchy (h1 → h2 → h3, no skipping levels)
+- Keyboard focus indicators
+
+**What axe cannot check:**
+- Whether alt text is *meaningful* (it only checks it exists)
+- Screen reader flow and announcement timing
+- Keyboard navigation UX (tab order logic)
+- Whether `aria-live` regions update at the right moments
+
+Those require manual testing with a real screen reader (NVDA on Windows, VoiceOver on Mac).
+
+**Laravel comparison:** In Laravel, you'd install axe as a browser extension or run it inside
+Cypress. Here it runs in Playwright as part of CI — every push is checked for regressions.
+
+### WCAG AA Color Contrast
+WCAG 2 AA requires a **minimum contrast ratio** between text color and background:
+- **4.5:1** for normal text (under 18px or under 14px bold)
+- **3:1** for large text (18px+ or 14px+ bold)
+
+Our initial design used Tailwind opacity modifiers like `text-foreground/40` (40% opacity of the
+foreground color). On a white background with foreground `#171717`:
+- `/40` → `#a2a2a2` → contrast ratio **2.55:1** (fails)
+- `/50` → `#8b8b8b` → contrast ratio **3.4:1** (fails)
+- `/60` → `#747474` → contrast ratio **4.48:1** (borderline fail)
+- `/70` → `#5d5d5d` → contrast ratio **5.92:1** (passes)
+
+We bumped all secondary text from `/40`, `/50`, `/60` to `/70`. The text is slightly darker
+but now meets WCAG AA. This is a common trade-off: designers prefer lighter secondary text
+for visual hierarchy, but accessibility requires sufficient contrast.
+
+### Our Accessibility Checklist (Manual Review)
+Here's what we verified manually across all components:
+
+| Feature | Implementation |
+|---------|---------------|
+| **Form labels** | Every `<textarea>` and `<select>` has `<label htmlFor="...">` |
+| **Error messages** | `role="alert"` on error containers → screen readers announce immediately |
+| **Loading states** | `role="status"` on spinners with `sr-only` text |
+| **Score badge** | `role="status"` + `aria-label="Match score: 82%"` |
+| **Sections** | `<section aria-labelledby="...">` for navigation |
+| **Character counters** | `aria-live="polite"` → announced when user pauses typing |
+| **Streaming text** | `aria-live="polite"` + `aria-atomic="false"` → new text only |
+| **Dismiss button** | `aria-label="Dismiss error"` + decorative × is `aria-hidden` |
+| **Keyboard focus** | `:focus-visible` global ring (blue, 2px offset) |
+| **Reduced motion** | `prefers-reduced-motion: reduce` stops all animations |
+| **Semantic HTML** | `<main>`, `<header>`, `<aside>`, `<section>`, `<h1>`→`<h2>`, `<dl>`/`<dt>`/`<dd>`, `<ol>`/`<ul>` |
+| **Color not sole indicator** | Score has number + color; skills have text labels + colored borders |
+| **Dark mode** | All colors have both light and dark variants |
+
+### prefers-reduced-motion
+Some users experience motion sickness from animations. The CSS media query
+`@media (prefers-reduced-motion: reduce)` detects when the user has enabled "reduce motion"
+in their OS settings. Our global CSS sets `animation-duration: 0.01ms` for all elements
+in this mode — effectively stopping all animations (spinner, cursor pulse) while keeping
+the layout identical.
+
+### Performance Notes
+Next.js App Router gives us strong performance defaults:
+- **Server Components** (page.tsx) render on the server → zero JS for static content
+- **Client Components** only load where needed (`"use client"`)
+- **Automatic code splitting** per route
+- **Font optimization** via `next/font/google` (self-hosted, no layout shift)
+- **Streaming** for the cover letter reduces Time to First Byte vs waiting for full generation

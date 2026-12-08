@@ -72,7 +72,7 @@ export function InterviewPrepView({
     return (
       <div className="flex items-center gap-2 py-4">
         <Spinner label="Generating interview questions..." />
-        <span className="text-sm text-foreground/60">Generating interview questions...</span>
+        <span className="text-sm text-foreground/70">Generating interview questions...</span>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function InterviewPrepView({
                 >
                   {q.category}
                 </span>
-                <span className="text-xs text-foreground/40">#{i + 1}</span>
+                <span className="text-xs text-foreground/70">#{i + 1}</span>
               </div>
 
               <p className="font-medium">{q.question}</p>
@@ -118,11 +118,11 @@ export function InterviewPrepView({
               <div className="mt-3 space-y-2 text-sm">
                 <div>
                   <span className="font-medium text-foreground/70">What they want to hear: </span>
-                  <span className="text-foreground/60">{q.whatTheyWant}</span>
+                  <span className="text-foreground/70">{q.whatTheyWant}</span>
                 </div>
                 <div>
                   <span className="font-medium text-foreground/70">From your CV: </span>
-                  <span className="text-foreground/60">{q.cvHint}</span>
+                  <span className="text-foreground/70">{q.cvHint}</span>
                 </div>
               </div>
             </li>

@@ -6,7 +6,7 @@ export function PrivacyNote() {
   return (
     <aside
       aria-label="Privacy notice"
-      className="rounded-lg border border-foreground/10 bg-foreground/[0.02] p-4 text-sm text-foreground/60"
+      className="rounded-lg border border-foreground/10 bg-foreground/[0.02] p-4 text-sm text-foreground/70"
     >
       <h2 className="font-medium text-foreground/80">Privacy</h2>
       <p className="mt-1">
