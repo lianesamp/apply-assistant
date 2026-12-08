@@ -112,8 +112,8 @@ describe("charCount", () => {
 
   it("formats display string with count and max", () => {
     const result = charCount("A".repeat(1234), 15000);
-    // toLocaleString separator depends on locale, so check structure
-    expect(result.display).toMatch(/^1[.,]?234 \/ 15[.,]?000$/);
+    // Manual formatter always uses commas, no locale dependency
+    expect(result.display).toBe("1,234 / 15,000");
   });
 
   it("handles empty string", () => {

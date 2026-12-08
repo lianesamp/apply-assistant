@@ -248,3 +248,39 @@ The streaming text container uses `aria-live="polite"` with `aria-atomic="false"
 - Screen readers announce NEW content only (not the entire container)
 - They wait until the user pauses (polite, not assertive)
 - This prevents the screen reader from repeating the entire letter every time a new word appears
+
+---
+
+## Step 10: Playwright E2E Test
+
+### Network-Level Mocking (page.route)
+Playwright intercepts HTTP requests at the **browser network level** — before they reach the server.
+When the browser fetches `/api/analyze`, Playwright catches it and returns a fake response. The
+real API route never runs, and Gemini is never called. This is fundamentally different from Vitest
+mocks (which replace JS modules in memory).
+
+**Laravel comparison:** Similar to mocking HTTP calls with `Http::fake()` in Laravel tests, but
+happening at the browser level rather than in the PHP process.
+
+### Why Mock in E2E Tests?
+- **Determinism**: LLM responses vary between calls — tests must produce the same result every run
+- **Speed**: No network round-trip to Gemini, tests run in ~7 seconds
+- **Cost**: No API quota burned in CI
+- **Offline**: Tests work without internet access
+
+### Hydration Mismatches
+When the server renders HTML and the browser hydrates it, the HTML must match exactly. If the server
+produces `"15.000"` (German locale) but the browser produces `"15,000"` (US locale), React throws a
+hydration error. We fixed this by replacing `toLocaleString()` with a manual formatter that always
+uses commas — making the output deterministic regardless of server/browser locale settings.
+
+**Key rule:** Avoid locale-dependent formatting in React components. Use explicit locales
+(`toLocaleString("en-US")`) or manual formatters to ensure server and client agree.
+
+### Playwright Strict Mode
+When `getByText("Frontend Developer")` matches multiple DOM elements (textareas with pasted text,
+analysis result, history panel), Playwright's strict mode throws an error instead of guessing which
+one you meant. Solutions:
+- Use `.first()` when any match is acceptable
+- Use role-based selectors: `getByRole("definition").filter({ hasText: "..." })` to target specific elements
+- Use more specific text patterns or test IDs

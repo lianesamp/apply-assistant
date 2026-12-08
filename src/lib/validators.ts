@@ -43,6 +43,25 @@ export function formatScore(score: number): string {
 }
 
 /**
+ * Formats a number with comma thousands separators.
+ *
+ * We avoid `toLocaleString()` because the server and browser may have
+ * different default locales (e.g. "en-US" → "15,000" vs "de-DE" → "15.000").
+ * That mismatch causes a React hydration error:
+ *   "Text content did not match. Server: '15.000' Client: '15,000'"
+ *
+ * A manual formatter always produces commas, regardless of the runtime locale.
+ */
+function formatNumber(n: number): string {
+  const str = String(n);
+  const parts: string[] = [];
+  for (let i = str.length; i > 0; i -= 3) {
+    parts.unshift(str.slice(Math.max(0, i - 3), i));
+  }
+  return parts.join(",");
+}
+
+/**
  * Returns the character count and whether it exceeds the limit.
  * Used by the UI to show "1,234 / 15,000" with a red warning.
  */
@@ -54,6 +73,6 @@ export function charCount(
   return {
     count,
     exceeded: count > max,
-    display: `${count.toLocaleString()} / ${max.toLocaleString()}`,
+    display: `${formatNumber(count)} / ${formatNumber(max)}`,
   };
 }
