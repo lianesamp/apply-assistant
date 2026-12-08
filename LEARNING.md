@@ -133,3 +133,37 @@ backed by a Redis connection), but over HTTP instead of a persistent TCP connect
 When env vars are missing (local dev, tests), the rate limiter returns "allowed" with a console
 warning instead of crashing. This pattern — "degrade gracefully when an optional service is
 unavailable" — is common in production apps.
+
+---
+
+## Step 6: Match Analysis (First Vertical Slice)
+
+### Route Handler (App Router)
+In Next.js App Router, API endpoints are files named `route.ts` inside `app/api/*/`. You export
+functions named after HTTP methods (`GET`, `POST`, etc.). The function receives a standard `Request`
+object and returns a `Response`. This is different from Pages Router's `req`/`res` pattern.
+
+**Laravel comparison:** Similar to a Laravel controller method, but the routing is file-based
+(the file path IS the URL) instead of defined in `routes/api.php`.
+
+### Output.object({ schema }) — Structured Output in Practice
+When you pass `output: Output.object({ schema: matchAnalysisSchema })` to `generateText`, the
+AI SDK:
+1. Converts your Zod schema to JSON Schema
+2. Sends it to the model as a constraint (Gemini uses "response_mime_type: application/json")
+3. Receives the JSON response
+4. Validates it against your Zod schema
+5. Returns the typed, validated object as `output`
+
+If the response doesn't match, `output` is `undefined`. No manual JSON.parse needed.
+
+### Testing Non-Deterministic Code (MockLanguageModelV4)
+LLM outputs vary between calls. You can't assert exact strings. Instead:
+- Use `MockLanguageModelV4` from `ai/test` — a fake that returns whatever you configure
+- Test the **structure** (schema validation passes) not the **content** (exact words)
+- Test error paths (invalid input, model failure) which ARE deterministic
+- Prompt quality testing requires manual evaluation or an eval framework (out of scope here)
+
+### x-forwarded-for Header
+On Vercel, the client's real IP is in the `x-forwarded-for` header (Vercel's load balancer adds it).
+We use this for rate limiting. Locally, it's absent, so we fall back to `"unknown"`.
