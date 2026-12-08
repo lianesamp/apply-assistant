@@ -167,3 +167,41 @@ LLM outputs vary between calls. You can't assert exact strings. Instead:
 ### x-forwarded-for Header
 On Vercel, the client's real IP is in the `x-forwarded-for` header (Vercel's load balancer adds it).
 We use this for rate limiting. Locally, it's absent, so we fall back to `"unknown"`.
+
+---
+
+## Step 7: Input Form, History and Layout
+
+### Server Components vs Client Components (App Router)
+In Next.js App Router, components are **Server Components by default** — they render on the server,
+ship zero JavaScript to the browser, and can't use `useState`/`useEffect`. Add `"use client"` at
+the top of a file to make it a Client Component (interactive, hydrated in the browser).
+
+**Best practice:** Keep the page as a Server Component for static content (title, metadata) and
+wrap interactive parts in a Client Component. This minimizes the JS bundle.
+
+**Laravel comparison:** In Laravel + Blade, everything renders on the server. For interactivity
+you add Vue/React components. In Next.js, the split between server and client is baked into the
+framework — you decide per component.
+
+### Lifting State Up
+The `AppShell` component holds the analysis result in state and passes it down to child components.
+When the form completes, it calls `onAnalysisComplete` to lift the result up. The cover letter and
+interview prep (steps 8-9) will also receive this result. This avoids prop drilling through many
+levels — the shell is the single owner of shared state.
+
+### localStorage for Privacy
+The CV and history are stored in `localStorage` — they never leave the browser. This means:
+- No GDPR data-deletion requests (the data is on the user's device)
+- No server-side storage to secure
+- The user can clear it any time
+
+### Custom Events for Cross-Component Updates
+When a new analysis is added to history, we dispatch `window.dispatchEvent(new Event("history-updated"))`.
+The HistoryPanel listens for this event and refreshes. This avoids passing a refresh callback
+through multiple component layers.
+
+### aria-live="polite" for Character Counters
+The character count (`1,234 / 15,000`) uses `aria-live="polite"`. This tells screen readers:
+"announce this change, but wait until the user pauses." Without it, screen readers would either
+ignore the update or interrupt the user mid-typing.
