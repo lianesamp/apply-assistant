@@ -6,6 +6,7 @@ import type { Language, Tone } from "@/lib/constants";
 import { InputForm } from "./input-form";
 import { MatchAnalysisView } from "./match-analysis";
 import { CoverLetter } from "./cover-letter";
+import { InterviewPrepView } from "./interview-prep";
 import { HistoryPanel } from "./history-panel";
 import { PrivacyNote } from "./privacy-note";
 
@@ -68,14 +69,16 @@ export function AppShell() {
               tone={lastTone}
             />
 
-            {/* Interview prep — wired in step 9 */}
-            <button
-              disabled
-              className="rounded-lg border border-foreground/10 px-4 py-2 text-sm font-medium transition-colors hover:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-50"
-              title="Coming in step 9"
-            >
-              Interview Prep
-            </button>
+            <hr className="border-foreground/10" />
+
+            {/* Interview prep — generated on demand */}
+            <InterviewPrepView
+              analysis={analysis}
+              jobOffer={lastJobOffer}
+              cv={lastCv}
+              language={lastLanguage}
+              tone={lastTone}
+            />
           </>
         )}
 
