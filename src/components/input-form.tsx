@@ -38,7 +38,13 @@ const CV_STORAGE_KEY = "apply-assistant-cv";
  */
 
 interface InputFormProps {
-  onAnalysisComplete: (analysis: MatchAnalysis, jobOffer: string, cv: string) => void;
+  onAnalysisComplete: (
+    analysis: MatchAnalysis,
+    jobOffer: string,
+    cv: string,
+    language: Language,
+    tone: Tone,
+  ) => void;
   isLoading: boolean;
   setIsLoading: (loading: boolean) => void;
 }
@@ -120,7 +126,7 @@ export function InputForm({ onAnalysisComplete, isLoading, setIsLoading }: Input
       // Notify the history panel to refresh
       window.dispatchEvent(new Event("history-updated"));
 
-      onAnalysisComplete(analysis, jobOffer, cv);
+      onAnalysisComplete(analysis, jobOffer, cv, language, tone);
     } catch {
       setError("Network error. Check your connection and try again.");
     } finally {

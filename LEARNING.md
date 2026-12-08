@@ -205,3 +205,46 @@ through multiple component layers.
 The character count (`1,234 / 15,000`) uses `aria-live="polite"`. This tells screen readers:
 "announce this change, but wait until the user pauses." Without it, screen readers would either
 ignore the update or interrupt the user mid-typing.
+
+---
+
+## Step 8: Cover Letter (Streaming)
+
+### How Streaming Works End-to-End
+1. **Server:** `streamText()` calls the model and returns immediately with a stream object.
+   `result.toTextStreamResponse()` converts it to an HTTP Response with `Transfer-Encoding: chunked`.
+2. **Network:** The browser receives small text chunks over the same HTTP connection.
+3. **Client:** `response.body.getReader()` reads chunks one at a time. Each chunk is decoded
+   with `TextDecoder` and appended to the displayed text.
+
+**Laravel comparison:** In Laravel, you'd use `StreamedResponse` or Server-Sent Events.
+The AI SDK does the same thing but with less boilerplate — `toTextStreamResponse()` handles
+the headers, encoding, and chunking automatically.
+
+### AbortController for the Stop Button
+`AbortController` is a browser API that lets you cancel a `fetch` request. We create one before
+fetching, pass its `signal` to both `fetch()` and the AI SDK's `abortSignal` option. When the
+user clicks "Stop":
+1. `controller.abort()` fires
+2. The browser cancels the HTTP connection
+3. The server receives the signal and stops model generation
+4. We stop paying for tokens the model hasn't generated yet
+
+### maxDuration on Vercel
+Vercel's free tier kills serverless functions after 10 seconds by default. `export const maxDuration = 60`
+at the top of the route file tells Vercel to allow up to 60 seconds. Streaming responses can take
+20-40 seconds for a full cover letter on a free-tier model.
+
+### simulateReadableStream in Tests
+`simulateReadableStream({ chunks })` from `ai/test` creates a fake `ReadableStream` that emits
+chunks in order. Each V4 stream chunk follows a typed union:
+- `{ type: "text-delta", id, delta }` — a text fragment
+- `{ type: "finish", finishReason, usage }` — stream complete
+
+This lets you test the streaming pipeline without a real model.
+
+### aria-live for Streaming Text
+The streaming text container uses `aria-live="polite"` with `aria-atomic="false"`. This means:
+- Screen readers announce NEW content only (not the entire container)
+- They wait until the user pauses (polite, not assertive)
+- This prevents the screen reader from repeating the entire letter every time a new word appears
