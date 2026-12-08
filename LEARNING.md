@@ -104,3 +104,32 @@ We set different temperatures for each route:
 - **0.2** for analysis — deterministic, consistent scores
 - **0.5** for cover letter — more natural, varied writing
 - **0.3** for interview prep — specific but not robotic questions
+
+---
+
+## Step 5: Rate Limiting
+
+### Why In-Memory Rate Limiting Fails on Serverless
+On a traditional server (like XAMPP/Laravel), one process handles all requests — a `Map` in memory
+persists and tracks everyone. On Vercel serverless, each request can spin up a **new isolated
+function instance** with its own memory. Two instances don't share state, so an in-memory counter
+only tracks requests that happen to hit the same instance. Result: limits don't actually work.
+
+### Upstash Redis
+A serverless Redis service that communicates over HTTP (not TCP), so it works from edge/serverless
+functions without keeping connections open. The Vercel Marketplace integration provisions a Redis
+instance and injects `KV_REST_API_URL` and `KV_REST_API_TOKEN` into your env automatically.
+
+**Laravel comparison:** Like using Redis for rate limiting in Laravel (`ThrottleRequests` middleware
+backed by a Redis connection), but over HTTP instead of a persistent TCP connection.
+
+### Sliding Window vs Fixed Window
+- **Fixed window:** Resets at clock boundaries (e.g. every 10 min on the dot). A user can burst
+  10 requests across the boundary (5 at 9:59, 5 at 10:01).
+- **Sliding window:** Tracks the actual window from each request. Smoother enforcement, slightly
+  more Redis operations, but Upstash free tier (10K commands/day) handles it easily.
+
+### Graceful Degradation
+When env vars are missing (local dev, tests), the rate limiter returns "allowed" with a console
+warning instead of crashing. This pattern — "degrade gracefully when an optional service is
+unavailable" — is common in production apps.
