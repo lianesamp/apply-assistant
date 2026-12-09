@@ -67,8 +67,15 @@ export function InputForm({ onAnalysisComplete, isLoading, setIsLoading }: Input
   useEffect(() => {
     if (cv) {
       localStorage.setItem(CV_STORAGE_KEY, cv);
+    } else {
+      localStorage.removeItem(CV_STORAGE_KEY);
     }
   }, [cv]);
+
+  function handleClearCv() {
+    setCv("");
+    localStorage.removeItem(CV_STORAGE_KEY);
+  }
 
   const jobOfferCount = charCount(jobOffer, MAX_JOB_OFFER_LENGTH);
   const cvCount = charCount(cv, MAX_CV_LENGTH);
@@ -169,9 +176,20 @@ export function InputForm({ onAnalysisComplete, isLoading, setIsLoading }: Input
 
       {/* CV */}
       <div>
-        <label htmlFor="cv" className="mb-1 block text-sm font-medium">
-          Your CV <span className="font-normal text-foreground/70">(saved in browser)</span>
-        </label>
+        <div className="mb-1 flex items-center justify-between">
+          <label htmlFor="cv" className="text-sm font-medium">
+            Your CV <span className="font-normal text-foreground/70">(saved in browser)</span>
+          </label>
+          {cv && (
+            <button
+              type="button"
+              onClick={handleClearCv}
+              className="text-xs text-foreground/70 hover:text-foreground/90"
+            >
+              Clear saved CV
+            </button>
+          )}
+        </div>
         <textarea
           id="cv"
           value={cv}
