@@ -366,3 +366,43 @@ Next.js App Router gives us strong performance defaults:
 - **Automatic code splitting** per route
 - **Font optimization** via `next/font/google` (self-hosted, no layout shift)
 - **Streaming** for the cover letter reduces Time to First Byte vs waiting for full generation
+
+---
+
+## Step 12: Deploy + README
+
+### Vercel Deployment Model
+Vercel deploys Next.js apps as a combination of:
+- **Static assets** (CSS, JS bundles, fonts) → served from a global CDN
+- **Serverless functions** (API routes) → spin up on demand, scale to zero when idle
+- **Edge middleware** (optional) → runs at the CDN edge for fast redirects/rewrites
+
+Each `route.ts` file becomes its own serverless function. The `maxDuration` export tells
+Vercel how long to keep the function alive (we set 60s for the cover letter stream).
+
+**Laravel comparison:** Like deploying to Laravel Vapor (serverless on AWS Lambda) rather
+than a traditional LEMP server. No persistent process, no server to maintain. Each request
+spins up a fresh function instance.
+
+### Environment Variables on Vercel
+Vercel injects environment variables at build time and runtime. You set them in the dashboard
+under Project → Settings → Environment Variables. The Upstash Redis integration (via Vercel
+Marketplace) auto-injects `KV_REST_API_URL` and `KV_REST_API_TOKEN` — you never copy-paste them.
+
+**Security note:** Never commit `.env.local` to git. The `.gitignore` excludes it. On Vercel,
+secrets are encrypted at rest and injected into the function's environment.
+
+### What We Built — Summary
+This project demonstrates a complete AI-integrated web application:
+
+| Concept | Where we used it |
+|---------|-----------------|
+| Structured output | Match analysis (Zod schema → `Output.object`) |
+| Streaming | Cover letter (`streamText` → chunked HTTP → `getReader`) |
+| Prompt design | 3 system prompts with role, rules, format instructions |
+| Prompt chaining | Analysis result feeds into letter + interview prompts |
+| Injection defense | XML delimiters + "treat as DATA" instruction |
+| Rate limiting | Upstash Redis sliding window, graceful degradation |
+| Testing AI code | `MockLanguageModelV4`, `simulateReadableStream`, Playwright mocks |
+| Accessibility | axe-core audit, WCAG AA contrast, semantic HTML, aria-live |
+| Server/Client split | Server Components for static, Client Components for interactive |

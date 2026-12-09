@@ -7,7 +7,6 @@ import {
   buildCoverLetterPrompt,
   buildCoverLetterUserMessage,
 } from "@/lib/prompts/cover-letter";
-import { STREAM_MAX_DURATION } from "@/lib/constants";
 
 /**
  * POST /api/cover-letter
@@ -34,7 +33,8 @@ import { STREAM_MAX_DURATION } from "@/lib/constants";
  * cover letter on a free-tier model.
  */
 
-export const maxDuration = STREAM_MAX_DURATION;
+// Must be a static literal — Next.js parses this at compile time, not runtime.
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   // 1. Rate limit

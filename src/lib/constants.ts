@@ -37,10 +37,3 @@ export const TONE_LABELS: Record<Tone, string> = {
   formal: "Formal",
   friendly: "Friendly",
 };
-
-/**
- * Max duration in seconds for streaming routes (cover letter).
- * Next.js/Vercel will kill the function after this. The default on Vercel's
- * free tier is 10s for serverless; we bump it to 60s for streaming.
- */
-export const STREAM_MAX_DURATION = 60;
